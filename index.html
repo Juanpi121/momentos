@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nuestro Tiempo 💖</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins', sans-serif;
+}
+
+body{
+    background: linear-gradient(135deg, #ffffff, #be004f);
+    color:white;
+    text-align:center;
+    height:100vh;
+    overflow:hidden;
+}
+
+.container{
+    position:relative;
+    top:50%;
+    transform:translateY(-50%);
+    width:90%;
+    max-width:400px;
+    margin:auto;
+}
+
+#contador{
+    margin:15px 0;
+}
+
+/* FOTO */
+img{
+    width:100%;
+    height:400px;
+    object-fit:cover;
+    border-radius:20px;
+    transition:0.5s;
+}
+
+.fade{opacity:0;}
+
+button{
+    margin-top:10px;
+    padding:10px 20px;
+    border:none;
+    border-radius:20px;
+    background:white;
+    color:#e60041;
+    cursor:pointer;
+}
+
+/* GALERIA */
+#galeria{
+    display:none;
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:400%;
+    background:#000;
+    overflow:auto;
+    padding:20px;
+    z-index:10;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:15px;
+}
+
+.card{
+    background:#000000;
+    padding:10px;
+    border-radius:15px;
+}
+
+.card img{
+    height:150px;
+}
+
+.fecha{
+    font-size:0.8rem;
+    margin-top:5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="contenido">
+    <h1>Sharina 💖</h1>
+    <div id="contador">Presiona iniciar 💕</div>
+
+    <img id="foto" src="WhatsApp Image 2026-03-21 at 10.31.05 PM.jpeg">
+
+    <p>Desde el 15 de enero de 2025 💕</p>
+
+    <button onclick="iniciarTodo(this)">Iniciar 💖</button>
+    <button onclick="detenerTodo()">Detener ⏸️</button>
+    <button onclick="abrirGaleria()">Ver nuestros recuerdos 💕</button>
+</div>
+
+<!-- GALERIA -->
+<div id="galeria">
+    <h2>Nuestros momentos 💖</h2>
+    <br>
+    <div class="grid" id="grid"></div>
+    <br>
+    <button onclick="cerrarGaleria()">Cerrar</button>
+</div>
+
+<script>
+// VARIABLES
+let iniciado = false;
+let intervaloContador;
+let intervaloFotos;
+
+// FECHA
+const fechaInicio = new Date("2025-01-15");
+
+// CONTADOR
+function actualizarContador(){
+    const ahora = new Date();
+    const diff = ahora - fechaInicio;
+
+    const dias = Math.floor(diff/(1000*60*60*24));
+    const horas = Math.floor((diff/(1000*60*60)) % 24);
+    const min = Math.floor((diff/(1000*60)) % 60);
+    const seg = Math.floor((diff/1000) % 60);
+
+    document.getElementById("contador").innerHTML =
+        `${dias} días ${horas}h ${min}m ${seg}s juntos 💖`;
+}
+
+// FOTOS
+const recuerdos = [
+    {img:"WhatsApp Image 2026-03-22 at 4.15.17 PM.jpeg", fecha:"15 Enero 2025 💖"},
+    {img:"WhatsApp Image 2026-03-22 at 4.17.07 PM.jpeg", fecha:"20 Enero 2025 📸"},
+    {img:"WhatsApp Image 2026-03-22 at 4.15.35 PM.jpeg", fecha:"San Valentín 2025 ❤️"},
+    {img:"WhatsApp Image 2026-03-21 at 10.31.05 PM.jpeg", fecha:"Nuestro inicio 💖"},
+    {img:"WhatsApp Image 2026-03-22 at 4.29.50 PM.jpeg", fecha:"Otro día contigo 💕"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.50 PM (1).jpeg", fecha:"Momentos únicos ❤️"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.50 PM (2).jpeg", fecha:"Siempre juntos 💖"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.50 PM (3).jpeg", fecha:"Recuerdo especial 💕"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.50 PM (4).jpeg", fecha:"Mi felicidad 💖"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.51 PM.jpeg", fecha:"Tú y yo 💕"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.51 PM (1).jpeg", fecha:"Siempre ❤️"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.51 PM (2).jpeg", fecha:"Nuestro momento 💖"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.51 PM (3).jpeg", fecha:"Contigo 💕"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.51 PM (4).jpeg", fecha:"Amor ❤️"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.51 PM (5).jpeg", fecha:"Recuerdos 💖"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.51 PM (6).jpeg", fecha:"Especial 💕"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.51 PM (7).jpeg", fecha:"Mi mundo ❤️"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.51 PM (8).jpeg", fecha:"Nuestro 💖"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.51 PM (9).jpeg", fecha:"Juntos 💕"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.51 PM (10).jpeg", fecha:"Siempre ❤️"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.51 PM (11).jpeg", fecha:"Amor 💖"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.51 PM (12).jpeg", fecha:"Contigo 💕"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.51 PM (13).jpeg", fecha:"Momentos ❤️"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.51 PM (14).jpeg", fecha:"Nuestro 💖"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.51 PM (15).jpeg", fecha:"Para siempre 💕"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.51 PM (16).jpeg", fecha:"Otro momento 💖"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.51 PM (17).jpeg", fecha:"Recuerdos 💕"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.51 PM (18).jpeg", fecha:"Siempre ❤️"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.51 PM (19).jpeg", fecha:"Especial 💖"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.51 PM (20).jpeg", fecha:"Mi felicidad 💕"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.51 PM (21).jpeg", fecha:"Momentos ❤️"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.51 PM (22).jpeg", fecha:"Nuestro 💖"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.51 PM (23).jpeg", fecha:"Siempre 💕"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.51 PM (24).jpeg", fecha:"Tú y yo ❤️"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.52 PM.jpeg", fecha:"Otro recuerdo 💖"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.52 PM (1).jpeg", fecha:"Momentos 💕"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.52 PM (2).jpeg", fecha:"Siempre ❤️"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.52 PM (3).jpeg", fecha:"Mi mundo 💖"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.52 PM (4).jpeg", fecha:"Amor 💕"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.52 PM (5).jpeg", fecha:"Contigo ❤️"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.52 PM (6).jpeg", fecha:"Recuerdos 💖"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.52 PM (7).jpeg", fecha:"Especial 💕"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.52 PM (8).jpeg", fecha:"Nuestro ❤️"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.52 PM (9).jpeg", fecha:"Juntos 💖"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.53 PM.jpeg", fecha:"Recuerdo 💖"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.53 PM (1).jpeg", fecha:"Siempre 💕"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.53 PM (2).jpeg", fecha:"Momentos ❤️"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.53 PM (3).jpeg", fecha:"Nuestro 💖"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.53 PM (4).jpeg", fecha:"Tú y yo 💕"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.53 PM (5).jpeg", fecha:"Para siempre ❤️"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.53 PM (6).jpeg", fecha:"Mi felicidad 💖"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.53 PM (7).jpeg", fecha:"Nuestro momento 💕"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.53 PM (8).jpeg", fecha:"Siempre ❤️"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.53 PM (9).jpeg", fecha:"Amor 💖"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.53 PM (10).jpeg", fecha:"Juntos 💕"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.53 PM (11).jpeg", fecha:"Mi todo ❤️"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.53 PM (12).jpeg", fecha:"Siempre nosotros 💖"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.53 PM (13).jpeg", fecha:"Momentos 💕"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.53 PM (14).jpeg", fecha:"Especial ❤️"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.53 PM (15).jpeg", fecha:"Amor 💖"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.53 PM (16).jpeg", fecha:"Contigo 💕"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.53 PM (17).jpeg", fecha:"Siempre ❤️"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.53 PM (18).jpeg", fecha:"Recuerdos 💖"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.53 PM (19).jpeg", fecha:"Momentos 💕"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.53 PM (20).jpeg", fecha:"Nuestro ❤️"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.53 PM (21).jpeg", fecha:"Siempre 💖"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.53 PM (22).jpeg", fecha:"Contigo 💕"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.53 PM (23).jpeg", fecha:"Amor ❤️"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.53 PM (24).jpeg", fecha:"Recuerdos 💖"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.53 PM (25).jpeg", fecha:"Momentos 💕"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.53 PM (26).jpeg", fecha:"Nuestro ❤️"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.53 PM (27).jpeg", fecha:"Siempre 💖"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.53 PM (28).jpeg", fecha:"Contigo 💕"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.53 PM (29).jpeg", fecha:"Amor ❤️"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.53 PM (30).jpeg", fecha:"Recuerdos 💖"},
+{img:"WhatsApp Image 2026-03-22 at 4.29.53 PM (31).jpeg", fecha:"Nuestro 💕"},
+{img:"WhatsApp Image 2026-03-22 at 4.34.56 PM.jpeg", fecha:"Otro día 💖"},
+{img:"WhatsApp Image 2026-03-22 at 4.34.56 PM (1).jpeg", fecha:"Momentos 💕"},
+{img:"WhatsApp Image 2026-03-22 at 4.34.56 PM (2).jpeg", fecha:"Juntos ❤️"},
+{img:"WhatsApp Image 2026-03-22 at 4.34.56 PM (3).jpeg", fecha:"Siempre 💖"},
+{img:"WhatsApp Image 2026-03-22 at 4.34.56 PM (4).jpeg", fecha:"Contigo 💕"},
+{img:"WhatsApp Image 2026-03-22 at 4.34.56 PM (5).jpeg", fecha:"Amor ❤️"},
+{img:"WhatsApp Image 2026-03-22 at 4.34.56 PM (6).jpeg", fecha:"Recuerdos 💖"},
+{img:"WhatsApp Image 2026-03-22 at 4.34.56 PM (7).jpeg", fecha:"Especial 💕"},
+{img:"WhatsApp Image 2026-03-22 at 4.34.56 PM (8).jpeg", fecha:"Mi mundo ❤️"},
+{img:"WhatsApp Image 2026-03-22 at 4.34.56 PM (9).jpeg", fecha:"Nuestro 💖"},
+{img:"WhatsApp Image 2026-03-22 at 4.34.56 PM (10).jpeg", fecha:"Siempre 💕"},
+{img:"WhatsApp Image 2026-03-22 at 4.34.56 PM (11).jpeg", fecha:"Contigo ❤️"},
+{img:"WhatsApp Image 2026-03-22 at 4.34.56 PM (12).jpeg", fecha:"Amor 💖"},
+{img:"WhatsApp Image 2026-03-22 at 4.34.56 PM (13).jpeg", fecha:"Recuerdos 💕"},
+{img:"WhatsApp Image 2026-03-22 at 4.34.56 PM (14).jpeg", fecha:"Especial ❤️"},
+{img:"WhatsApp Image 2026-03-22 at 4.34.56 PM (15).jpeg", fecha:"Nuestro 💖"},
+{img:"WhatsApp Image 2026-03-22 at 4.34.56 PM (16).jpeg", fecha:"Siempre 💕"},
+{img:"WhatsApp Image 2026-03-22 at 4.34.56 PM (17).jpeg", fecha:"Contigo ❤️"},
+{img:"WhatsApp Image 2026-03-22 at 4.34.56 PM (18).jpeg", fecha:"Amor 💖"},
+{img:"WhatsApp Image 2026-03-22 at 4.34.56 PM (19).jpeg", fecha:"Recuerdos 💕"},
+{img:"WhatsApp Image 2026-03-22 at 4.34.56 PM (20).jpeg", fecha:"Especial ❤️"},
+{img:"WhatsApp Image 2026-03-22 at 4.34.56 PM (21).jpeg", fecha:"Nuestro 💖"},
+{img:"WhatsApp Image 2026-03-22 at 4.34.56 PM (22).jpeg", fecha:"Siempre 💕"}
+
+
+];
+
+let i = 0;
+
+function cambiarFoto(){
+    const img = document.getElementById("foto");
+    img.classList.add("fade");
+
+    setTimeout(()=>{
+        i = (i+1)%recuerdos.length;
+        img.src = recuerdos[i].img;
+        img.classList.remove("fade");
+    },500);
+}
+
+// INICIAR
+function iniciarTodo(btn){
+    if(iniciado) return;
+    iniciado = true;
+
+    btn.innerText = "Reproduciendo 💖";
+    document.getElementById("contador").innerHTML = "Nuestro tiempo empezó... 💕";
+
+    intervaloContador = setInterval(actualizarContador,1000);
+    intervaloFotos = setInterval(cambiarFoto,3000);
+}
+
+// DETENER
+function detenerTodo(){
+    iniciado = false;
+
+    clearInterval(intervaloContador);
+    clearInterval(intervaloFotos);
+
+    document.getElementById("contador").innerHTML = "Tiempo detenido ⏸️";
+}
+
+// GALERIA
+function abrirGaleria(){
+    document.getElementById("galeria").style.display="block";
+
+    const grid = document.getElementById("grid");
+    grid.innerHTML="";
+
+    recuerdos.forEach(r=>{
+        grid.innerHTML += `
+        <div class="card">
+            <img src="${r.img}">
+            <div class="fecha">${r.fecha}</div>
+        </div>`;
+    });
+}
+
+function cerrarGaleria(){
+    document.getElementById("galeria").style.display="none";
+}
+</script>
+
+</body>
+</html>
